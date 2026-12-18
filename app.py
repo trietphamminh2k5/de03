@@ -68,6 +68,7 @@ def index():
     <head>
         <meta charset="UTF-8">
         <title>De 03 - Quan ly User</title>
+	<h1>xin chao 123</h1>
         <style>
             body {{ font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }}
             form {{ display: flex; gap: 8px; margin: 16px 0; }}
