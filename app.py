@@ -61,19 +61,29 @@ def index():
     users = cur.fetchall()
     conn.close()
     db_type = "MySQL 8 (Docker)" if USE_MYSQL else "SQLite (Cloud)"
-    rows = "".join(f"<tr><td>{u['id']}</td><td>{u['name']}</td></tr>" for u in users)
+    rows = "".join(
+        f"""<tr>
+            <td>{u['id']}</td>
+            <td>{u['name']}</td>
+            <td>
+                <form method="POST" action="/delete/{u['id']}" style="margin:0">
+                    <button type="submit">Xoa</button>
+                </form>
+            </td>
+        </tr>"""
+        for u in users
+    )
     return f"""
     <!DOCTYPE html>
     <html lang="vi">
     <head>
         <meta charset="UTF-8">
-        <title>De 03 - Quan ly User xin chao 123</title>
-	<h1>xin chao 123</h1>
+        <title>De 03 - Quan ly User</title>
         <style>
             body {{ font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }}
-            form {{ display: flex; gap: 8px; margin: 16px 0; }}
+            form.add {{ display: flex; gap: 8px; margin: 16px 0; }}
             input[type=text] {{ flex: 1; padding: 8px; }}
-            button {{ padding: 8px 16px; cursor: pointer; }}
+            button {{ padding: 6px 14px; cursor: pointer; }}
             table {{ width: 100%; border-collapse: collapse; margin-top: 12px; }}
             th, td {{ border: 1px solid #ddd; padding: 10px; text-align: left; }}
             th {{ background-color: #f4f4f4; }}
@@ -82,12 +92,12 @@ def index():
     <body>
         <h1>Danh sach User - De 03</h1>
         <p>Database dang dung: <strong>{db_type}</strong></p>
-        <form method="POST" action="/add">
+        <form class="add" method="POST" action="/add">
             <input type="text" name="name" placeholder="Nhap ten user moi..." required>
             <button type="submit">Them user</button>
         </form>
         <table>
-            <tr><th>ID</th><th>Name</th></tr>
+            <tr><th>ID</th><th>Name</th><th>Thao tac</th></tr>
             {rows}
         </table>
     </body>
@@ -107,6 +117,19 @@ def add_user():
             cur.execute("INSERT INTO user (name) VALUES (?)", (name,))
         conn.commit()
         conn.close()
+    return redirect("/")
+
+@app.route("/delete/<int:user_id>", methods=["POST"])
+def delete_user(user_id):
+    init_db()
+    conn = get_db()
+    cur = conn.cursor()
+    if USE_MYSQL:
+        cur.execute("DELETE FROM `user` WHERE id = %s", (user_id,))
+    else:
+        cur.execute("DELETE FROM user WHERE id = ?", (user_id,))
+    conn.commit()
+    conn.close()
     return redirect("/")
 
 if __name__ == "__main__":
