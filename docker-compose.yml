@@ -1,0 +1,36 @@
+services:
+  web:
+    image: trietphamminh2k5/de03-flask:latest
+    build: .
+    container_name: de03_flask_web
+    ports:
+      - "5001:5000"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpassword
+      MYSQL_DB: de03_db
+    depends_on:
+      - db
+    networks:
+      - de03-network
+
+  db:
+    image: mysql:8.0
+    container_name: de03_mysql8
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: de03_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - de03_mysql_data:/var/lib/mysql
+    networks:
+      - de03-network
+
+networks:
+  de03-network:
+    driver: bridge
+
+volumes:
+  de03_mysql_data:
