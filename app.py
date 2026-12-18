@@ -52,7 +52,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def index():
     init_db()
     conn = get_db()
@@ -70,7 +70,10 @@ def index():
         <title>De 03 - Quan ly User</title>
         <style>
             body {{ font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }}
-            table {{ width: 100%; border-collapse: collapse; margin-top: 16px; }}
+            form {{ display: flex; gap: 8px; margin: 16px 0; }}
+            input[type=text] {{ flex: 1; padding: 8px; }}
+            button {{ padding: 8px 16px; cursor: pointer; }}
+            table {{ width: 100%; border-collapse: collapse; margin-top: 12px; }}
             th, td {{ border: 1px solid #ddd; padding: 10px; text-align: left; }}
             th {{ background-color: #f4f4f4; }}
         </style>
@@ -78,6 +81,10 @@ def index():
     <body>
         <h1>Danh sach User - De 03</h1>
         <p>Database dang dung: <strong>{db_type}</strong></p>
+        <form method="POST" action="/add">
+            <input type="text" name="name" placeholder="Nhap ten user moi..." required>
+            <button type="submit">Them user</button>
+        </form>
         <table>
             <tr><th>ID</th><th>Name</th></tr>
             {rows}
@@ -85,6 +92,21 @@ def index():
     </body>
     </html>
     """
+
+@app.route("/add", methods=["POST"])
+def add_user():
+    name = request.form.get("name", "").strip()
+    if name:
+        init_db()
+        conn = get_db()
+        cur = conn.cursor()
+        if USE_MYSQL:
+            cur.execute("INSERT INTO `user` (name) VALUES (%s)", (name,))
+        else:
+            cur.execute("INSERT INTO user (name) VALUES (?)", (name,))
+        conn.commit()
+        conn.close()
+    return redirect("/")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
